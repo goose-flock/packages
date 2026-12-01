@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+No API change. 0.2.0 was cut before the test round ran; this version is the first one cut after it. Same contracts as 0.2.0.
+
 ## 0.2.0
 
 Breaking (minor bump while 0.x): `recpy.shopping_list` is removed.
