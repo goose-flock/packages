@@ -1,6 +1,6 @@
 # Goose Flock packages
 
-The `@goose/*` shared packages of the Goose Flock apps: `tokens`, `ui-native`, `data-core`, `flock-events`, `flock-link` and `app-icons`.
+The `@goose/*` shared packages of the Goose Flock apps: `tokens`, `ui-native`, `data-core`, `flock-events`, `flock-link` and `app-icons`. `flock-core` (the shared core, so far the synthetic persona generator) is in the repository but not released yet.
 
 Start with [docs/PACKAGES.md](docs/PACKAGES.md): what is in each package, versioning, how an app vendors and upgrades a tarball.
 
