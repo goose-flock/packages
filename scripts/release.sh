@@ -75,7 +75,7 @@ rm -rf "$smoke" && mkdir "$smoke"
     node --input-type=module -e "const d = await import('@goose/data-core'); const n = await import('@goose/data-core/node'); const db = await n.openNodeMemoryDb(); await d.migrate(db, [{version:1,name:'a',sql:'CREATE TABLE t(id TEXT)'}]); await import('@goose/data-core/testing').catch((e) => { if (!/vitest/.test(String(e))) throw e; })"
   fi
   if has flock-events; then
-    node --input-type=module -e "const f = await import('@goose/flock-events'); const e = f.encodeFragment({v:1,type:'x',id:'a',source:'x',issuedAt:1}); if (!e.ok || !f.decodeFragment(e.fragment)) throw new Error('flock-events')"
+    node --input-type=module -e "const f = await import('@goose/flock-events'); const e = f.encodeFragment({v:1,type:'x',id:'a',source:'x',issuedAt:1}); if (!e.ok || !f.decodeFragment(e.fragment)) throw new Error('flock-events'); if (f.manifestEntry('pantri.add_items')?.kind !== 'apply' || f.MAX_EVENT_BYTES !== 65536) throw new Error('flock-events manifest')"
   fi
   if has ui-native; then
     node --input-type=module -e "const l = await import('@goose/ui-native/logic'); if (l.formatClock(84) !== '1:24') throw new Error('ui-native/logic')"
@@ -90,11 +90,14 @@ rm -rf "$smoke" && mkdir "$smoke"
   fi
   if has flock-link; then
     node -e "const p = require('@goose/flock-link/app.plugin'); if (typeof p !== 'function') throw new Error('flock-link plugin'); const o = p.normalizeOptions({receive:true,acceptFrom:['a.b'],knownCerts:[]}); if (!o.receive || o.knownCerts.length) throw new Error('flock-link plugin options'); let threw = false; try { p.normalizeOptions({receive:true,acceptFrom:['a.b'],knownCerts:[p.constants.PUBLIC_DEBUG_CERT_SHA256]}) } catch { threw = true } if (!threw) throw new Error('flock-link plugin accepts the public debug certificate')"
+    # the inbox helpers load in plain Node: the subpath has no React Native import
+    node --input-type=module -e "const i = await import('@goose/flock-link/inbox'); if (typeof i.drainInbox !== 'function') throw new Error('flock-link/inbox')"
     for f in FlockLinkModule FlockLinkProvider FlockLinkStore Certs; do
       [ -f "node_modules/@goose/flock-link/android/src/main/java/eu/gooseapps/flocklink/$f.kt" ] || { echo "smoke failed: flock-link ships no $f.kt" >&2; exit 1; }
     done
     [ -f node_modules/@goose/flock-link/expo-module.config.json ] || { echo "smoke failed: flock-link ships no expo-module.config.json" >&2; exit 1; }
     [ -f node_modules/@goose/flock-link/dist/index.js ] || { echo "smoke failed: flock-link ships no dist/index.js" >&2; exit 1; }
+    [ -f node_modules/@goose/flock-link/dist/inbox.js ] || { echo "smoke failed: flock-link ships no dist/inbox.js" >&2; exit 1; }
   fi
 )
 rm -rf "$smoke"
