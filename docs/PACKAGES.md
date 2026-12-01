@@ -11,7 +11,7 @@ Shared code of the Goose Flock apps, first extracted from the Repr app. There is
 | [`@goose/data-core`](../packages/data-core/README.md) | 0.1.1 | `Db` contract, migrations, repo helpers; `./expo`, `./node`, `./testing` | expo-sqlite (optional); `./testing` imports the app's vitest |
 | [`@goose/flock-events`](../packages/flock-events/README.md) | 0.1.2 | Flat envelope, the 5 event types, validators, deep-link fragments | nothing |
 | [`@goose/flock-calendar`](../packages/flock-calendar/README.md) | 0.1.0 | The calendar engine: iCalendar in and out, RRULE, time zones, Ember's import and week-grid rules. Pure TS | nothing |
-| [`@goose/app-icons`](../packages/app-icons/README.md) | 0.1.4 | Launcher icon sets (Clay, Cutout, Monogram): Expo config plugin (mipmaps, activity-aliases, notification icon), Kotlin switcher module, `AppIconPicker` | expo, react, react-native, `@goose/tokens`, `@goose/ui-native` |
+| [`@goose/app-icons`](../packages/app-icons/README.md) | 0.1.5 | Launcher icon sets (Clay, Cutout, Monogram): Expo config plugin (mipmaps, activity-aliases, notification icon), Kotlin switcher module, `AppIconPicker` | expo, react, react-native, `@goose/tokens`, `@goose/ui-native` |
 | [`@goose/flock-link`](../packages/flock-link/README.md) | 0.1.2 | App-to-app events between Flock Android apps (events half): Kotlin sender that verifies the target's signer, exported ContentProvider `call()` receiver, Expo config plugin (`receive`, `acceptFrom`, `knownCerts`, `sendTo`, `queries`). Android only | expo, react-native |
 
 Rule: one `@goose` package depends on another **only as a peer**. A regular dependency would make npm look in a registry.

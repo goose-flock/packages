@@ -8,12 +8,12 @@ const sets = [
 ];
 
 describe('createIconApi', () => {
-  it('the stub (no native module) reports clay and does nothing', async () => {
+  it('the stub (no native module) reports cutout and does nothing', async () => {
     const api = createIconApi(null);
     expect(api.supported).toBe(false);
-    expect(api.getIcon()).toBe('clay');
-    await expect(api.setIcon('cutout')).resolves.toBeUndefined();
-    expect(api.getIcon()).toBe('clay');
+    expect(api.getIcon()).toBe('cutout');
+    await expect(api.setIcon('monogram')).resolves.toBeUndefined();
+    expect(api.getIcon()).toBe('cutout');
   });
   it('passes through to the native module', async () => {
     const native = { getIcon: vi.fn(() => 'cutout'), setIcon: vi.fn(async () => undefined) };
@@ -23,6 +23,7 @@ describe('createIconApi', () => {
     await api.setIcon('monogram');
     expect(native.setIcon).toHaveBeenCalledWith('monogram');
   });
+  it('the default is cutout, as in the apps\' app.json', () => expect(DEFAULT_ICON).toBe('cutout'));
   it('an empty answer from native (no aliases) reads as the default', () => {
     expect(createIconApi({ getIcon: () => '', setIcon: async () => undefined }).getIcon()).toBe(DEFAULT_ICON);
   });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- The web/no-module stub reports `'cutout'` instead of `'clay'` (`DEFAULT_ICON`), matching the Flock apps, whose launcher default is now the Cutout set. The README's example config marks Cutout as the default. No change to the config plugin, the native module or the picker: which set is the launcher default is set by `"default": true` in the app's `app.json`, so an app on 0.1.4 only needs that one line moved.
+
 ## 0.1.4
 
 - Licensed under Apache-2.0: `LICENSE` and `NOTICE` ship in the package, and every source file starts with an SPDX header. No code changes.

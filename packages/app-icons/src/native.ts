@@ -12,7 +12,7 @@ const api: IconApi = createIconApi(native);
 /** True when the icon can be switched in this build. */
 export const isIconSwitchingSupported: boolean = api.supported;
 
-/** The id of the icon set the launcher shows now. Web stub: 'clay'. */
+/** The id of the icon set the launcher shows now. Web stub: 'cutout'. */
 export function getIcon(): string {
   return api.getIcon();
 }
