@@ -4,3 +4,4 @@ dist/
 tarballs/
 dist-tarballs/
 .release-smoke/
+tmp/
