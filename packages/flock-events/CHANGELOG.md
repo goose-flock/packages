@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+Breaking (minor bump while 0.x): `recpy.shopping_list` is removed.
+
+- The action manifest: `MANIFEST`, `manifestEntry(name)`, the types `NotifyEntry`, `ApplyEntry`, `ManifestEntry`, `ActionKind`, `ActionTier`, `UndoKind`, `Surface`, `DataCategory`, and `Checked<T>` (a validator result for anything that is not a whole event). Five entries: four notify (`repr.session.finished`, `runr.run.completed`, `repr.run.planned`, `recpy.meal_cooked`) and one apply (`pantri.add_items`).
+- The apply event `flock.action.apply`: `ActionApplyEvent`, `validateActionApply(input, expect?)` (reasons `invalid`, `unknown-action`, `newer`, `too-large`), `buildActionApply` (the event `id` is a content id, so an unchanged re-send is a duplicate). `validateFlockEvent` routes it. `flock.action.result` and `flock.action.undo` are reserved names only.
+- `pantri.add_items` input: `PantriAddItemsInput`, `PantriItem`, `PantriRecipeRef`, `PANTRI_AISLES`, `PANTRI_MAX_ITEMS` (200), `validatePantriAddItems`. Pantri's list shape plus optional `title` and `sourceRef`.
+- One size limit for events: `MAX_EVENT_BYTES` (64 KB), `eventBytes`, `fitsEvent`. `MAX_FRAGMENT_BYTES` (8192) stays and is now documented as the cap of the two deep-link routes only.
+- `FLOCK_APPS`, `FLOCK_PACKAGES`, `appOfPackage`, `isFlockApp`: the apps and their Android package ids in one place.
+- Removed: `EVENT_SHOPPING_LIST`, `ShoppingListEvent`, `ShoppingListItem`, `AISLES` (the nine Recpy labels), `Aisle`, `COVERED_REASONS`, `CoveredReason`, `validateShoppingList`. A `recpy.shopping_list` event now comes back from `validateFlockEvent` as `unknownType`. `recpy.meal_cooked` is unchanged.
+
 ## 0.1.2
 
 - Licensed under Apache-2.0: `LICENSE` and `NOTICE` ship in the package, and every source file starts with an SPDX header. No code changes.

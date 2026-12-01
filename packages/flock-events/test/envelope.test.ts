@@ -8,6 +8,9 @@ import {
   encodeFragment,
   IMPORT_EVENT_ACTION,
   MAX_FRAGMENT_BYTES,
+  MAX_EVENT_BYTES,
+  eventBytes,
+  fitsEvent,
   parseEnvelope,
   type FlockEnvelope,
 } from '../src/index.js';
@@ -140,5 +143,31 @@ describe('codec', () => {
     expect(decodePayload(big)).toBeNull();
     expect(decodeFragment('p=' + 'A'.repeat(5_000_000))).toBeNull();
     expect(MAX_PAYLOAD_CHARS).toBe(Math.ceil((MAX_FRAGMENT_BYTES * 4) / 3));
+  });
+});
+
+describe('the one event size limit', () => {
+  it('is 64 KB, and the link cap stays 8192', () => {
+    expect(MAX_EVENT_BYTES).toBe(65536);
+    expect(MAX_FRAGMENT_BYTES).toBe(8192);
+  });
+  it('eventBytes counts UTF-8 bytes of the JSON, like Node', () => {
+    for (const e of [{ a: 1 }, { t: 'é€𝄞 走る' }, 'x', [1, 2], null]) expect(eventBytes(e)).toBe(Buffer.byteLength(JSON.stringify(e), 'utf8'));
+    expect(eventBytes({ t: '走' })).toBe(Buffer.byteLength('{"t":"走"}', 'utf8'));
+    expect(eventBytes(undefined)).toBe(0);
+  });
+  it('fitsEvent is true at the edge and false one byte over', () => {
+    const exact = (n: number) => {
+      const base = JSON.stringify({ pad: '' }).length;
+      return { pad: 'a'.repeat(n - base) };
+    };
+    expect(eventBytes(exact(MAX_EVENT_BYTES))).toBe(MAX_EVENT_BYTES);
+    expect(fitsEvent(exact(MAX_EVENT_BYTES))).toBe(true);
+    expect(fitsEvent(exact(MAX_EVENT_BYTES + 1))).toBe(false);
+  });
+  it('fitsEvent takes its own max and counts bytes, not characters', () => {
+    expect(fitsEvent({ a: 1 }, 7)).toBe(true);
+    expect(fitsEvent({ a: 1 }, 6)).toBe(false);
+    expect(fitsEvent({ t: '走'.repeat(30000) })).toBe(false); // 90000 bytes, 30000 characters
   });
 });
