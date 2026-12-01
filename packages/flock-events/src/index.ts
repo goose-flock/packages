@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { EVENT_SHOPPING_LIST, EVENT_MEAL_COOKED, validateMealCooked, validateShoppingList, type MealCookedEvent, type ShoppingListEvent } from './recpy.js';
+import { EVENT_MEAL_COOKED, validateMealCooked, type MealCookedEvent } from './recpy.js';
 import { EVENT_RUN_COMPLETED, EVENT_RUN_PLANNED, validateRunCompleted, validateRunPlanned, type RunCompletedEvent, type RunPlannedEvent } from './runr.js';
 import { EVENT_SESSION_FINISHED, validateSessionFinished, type SessionFinishedEvent } from './repr.js';
 import { parseEnvelope, type Validated } from './envelope.js';
+import { EVENT_ACTION_APPLY, validateActionApply, type ActionApplyEvent } from './action.js';
 
 export { CAP } from './check.js';
 export * from './envelope.js';
 export * from './repr.js';
 export * from './runr.js';
 export * from './recpy.js';
+export * from './apps.js';
+export * from './manifest.js';
+export * from './action.js';
+export * from './pantri.js';
 export { utf8Encode, utf8Decode, base64UrlEncode, base64UrlDecode } from './codec.js';
 
 /** Every event this package knows. */
-export type FlockEvent = RunCompletedEvent | RunPlannedEvent | SessionFinishedEvent | ShoppingListEvent | MealCookedEvent;
+export type FlockEvent = RunCompletedEvent | RunPlannedEvent | SessionFinishedEvent | MealCookedEvent | ActionApplyEvent;
 export type FlockEventType = FlockEvent['type'];
 
-export const EVENT_TYPES = [EVENT_RUN_COMPLETED, EVENT_RUN_PLANNED, EVENT_SESSION_FINISHED, EVENT_SHOPPING_LIST, EVENT_MEAL_COOKED] as const;
+export const EVENT_TYPES = [EVENT_RUN_COMPLETED, EVENT_RUN_PLANNED, EVENT_SESSION_FINISHED, EVENT_MEAL_COOKED, EVENT_ACTION_APPLY] as const;
 
 export type ValidatedFlockEvent = Validated<FlockEvent> | { ok: false; unknownType: true; errors: string[] };
 
@@ -34,8 +39,12 @@ export function validateFlockEvent(input: unknown): ValidatedFlockEvent {
       return validateRunPlanned(input);
     case EVENT_SESSION_FINISHED:
       return validateSessionFinished(input);
-    case EVENT_SHOPPING_LIST:
-      return validateShoppingList(input);
+    case EVENT_ACTION_APPLY: {
+      const r = validateActionApply(input);
+      if (r.ok) return { ok: true, event: r.event };
+      // The reason leads each message ("newer: ..."), so a receiver that only keeps `errors` still sees it.
+      return { ok: false, errors: r.errors.map((m) => `${r.reason}: ${m}`) };
+    }
     case EVENT_MEAL_COOKED:
       return validateMealCooked(input);
     default:

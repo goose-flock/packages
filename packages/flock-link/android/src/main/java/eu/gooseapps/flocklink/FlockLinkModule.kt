@@ -12,7 +12,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * JS side of @goose/flock-link: `send` (every app that lists `sendTo`), `takeInbox` and `onFlockEvent` (apps that
+ * JS side of @goose/flock-link: `send` (every app that lists `sendTo`), `peekInbox`, `ack` and `onFlockEvent` (apps that
  * receive, see FlockLinkProvider), `isInstalled`. The module decides nothing about what a received event means, but it does
  * decide who it sends to: only an app that owns the authority and the permission and is signed by the same key as this app
  * or by a certificate the plugin's `sendTo` lists for it (see `trustedTarget`).
@@ -33,8 +33,11 @@ class FlockLinkModule : Module() {
     OnCreate { FlockLinkStore.setListener(onStored) }
     OnDestroy { FlockLinkStore.clearListener(onStored) }
 
-    /** Everything the provider stored since the last call, oldest first. */
-    Function("takeInbox") { FlockLinkStore.take(context) }
+    /** Everything stored, oldest first. Removes nothing; adds 1 to each entry's `peeks`. */
+    Function("peekInbox") { FlockLinkStore.peek(context) }
+
+    /** Removes the entries with these ids (unknown ids are ignored); returns how many were removed. */
+    Function("ack") { ids: List<String> -> FlockLinkStore.ack(context, ids.toSet()) }
 
     Function("isInstalled") { packageName: String -> isInstalled(packageName) }
 

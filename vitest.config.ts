@@ -14,6 +14,7 @@ export default defineConfig({
       { find: /^@goose\/flock-core\/personas$/, replacement: p('./packages/flock-core/src/personas/index.ts') },
       { find: /^@goose\/flock-core$/, replacement: p('./packages/flock-core/src/index.ts') },
       { find: /^@goose\/flock-events$/, replacement: p('./packages/flock-events/src/index.ts') },
+      { find: /^@goose\/flock-link\/inbox$/, replacement: p('./packages/flock-link/src/inbox.ts') },
     ],
   },
   test: { include: ['packages/*/test/**/*.test.ts'], environment: 'node' },
