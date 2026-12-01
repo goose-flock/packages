@@ -26,8 +26,10 @@ import android.os.Bundle
  *   3. the SHA-256 of that package's single signing certificate (null when it has several signers);
  *   4. only now the extras are read: no referrer is named in them (a caller never gets to say who it is);
  *   5. the event is a non-empty string of at most 64 KB and the queue holds fewer than 100 entries.
- * Then it appends `{ event, sender, cert, at }` to the file queue and tells JS if it runs. It decides nothing about trust:
- * the app's JS drains the queue and checks the package and the certificate itself (Repr: src/flock/trust.ts).
+ * Then it appends `{ id, event, sender, cert, at, peeks }` to the file queue and tells JS if it runs. The entry stays there
+ * until the app acks its id. It decides nothing about trust: the app's JS drains the queue and checks the package and the
+ * certificate itself (`@goose/flock-link/inbox`). The provider must stay in the app's main process (no `android:process`): the
+ * store's lock is in-process and is shared with the module's peek and ack.
  *
  * Only a file is written: the provider starts no React Native, so a closed app costs a process start and a file append.
  */
