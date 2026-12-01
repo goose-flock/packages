@@ -21,9 +21,9 @@ export interface IconApi {
 }
 
 /** The id the stub reports, and the fallback when the native side reports no alias. */
-export const DEFAULT_ICON = 'clay';
+export const DEFAULT_ICON = 'cutout';
 
-/** The api over a native module, or the web stub (`'clay'`, no-ops) when there is none. */
+/** The api over a native module, or the web stub (`'cutout'`, no-ops) when there is none. */
 export function createIconApi(native: NativeIcons | null | undefined): IconApi {
   if (!native) {
     return { supported: false, getIcon: () => DEFAULT_ICON, setIcon: async () => undefined };

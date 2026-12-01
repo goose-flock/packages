@@ -16,10 +16,12 @@ Vendor the tarball like the other packages (docs/PACKAGES.md). Peers: `@goose/to
 "plugins": [
   ["@goose/app-icons", {
     "sets": [
-      { "id": "clay", "label": "Clay", "default": true,
+      { "id": "clay", "label": "Clay",
         "foreground": "./assets/icons/clay/foreground.png", "background": "./assets/icons/clay/background.png",
         "full": "./assets/icons/clay/full.png", "monochrome": "./assets/icons/cutout/monochrome.png" },
-      { "id": "cutout", "label": "Cutout", "foreground": "...", "background": "...", "full": "...", "monochrome": "..." },
+      { "id": "cutout", "label": "Cutout", "default": true,
+        "foreground": "./assets/icons/cutout/foreground.png", "background": "./assets/icons/cutout/background.png",
+        "full": "./assets/icons/cutout/full.png", "monochrome": "./assets/icons/cutout/monochrome.png" },
       { "id": "monogram", "label": "Monogram", "foreground": "...", "background": "...", "full": "...", "monochrome": "..." }
     ]
   }]
@@ -46,7 +48,7 @@ import { createIconApi, pickerTiles, selectionFor, PICKER_NOTE } from '@goose/ap
 
 | Export | What |
 |---|---|
-| `getIcon(): string` | Id of the enabled set. Web, tests and a build without the module: `'clay'`. |
+| `getIcon(): string` | Id of the enabled set. Web, tests and a build without the module: `'cutout'`. |
 | `setIcon(id): Promise<void>` | Enables that alias, disables the others (the app keeps running). Rejects with `ERR_UNKNOWN_ICON` for an id the build does not have. Stub: no-op. |
 | `isIconSwitchingSupported` | `false` on the stub. |
 | `AppIconPicker` | Props `sets: {id, label, preview: ImageSourcePropType}[]`, `onChange?(id)`, `onError?(e)`, `style?`. Reads `getIcon()` on mount, calls `setIcon` on tap. |

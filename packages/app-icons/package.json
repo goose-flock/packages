@@ -1,6 +1,6 @@
 {
   "name": "@goose/app-icons",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Goose Flock launcher icon sets for Android: an Expo config plugin (adaptive mipmaps, one activity-alias per set, notification icon), a native module to switch sets, and the AppIconPicker.",
   "license": "Apache-2.0",
   "main": "./dist/index.js",
