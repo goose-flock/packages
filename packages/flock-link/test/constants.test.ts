@@ -49,7 +49,9 @@ describe('the inbox subpath', () => {
   it('is exported, and imports nothing from React Native or Expo (plain Node can load it)', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(pkg.exports['./inbox']).toEqual({ types: './dist/inbox.d.ts', default: './dist/inbox.js' });
-    expect(pkg.version).toBe('0.2.0');
+    // the version is read from package.json, never a literal here: the newest CHANGELOG entry must be this version
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(/^## (\S+)/m.exec(read('CHANGELOG.md'))?.[1]).toBe(pkg.version);
     const src = read('src/inbox.ts');
     expect(src).not.toMatch(/from ['"](react-native|expo)/);
     // the only import is the type-only one from ./index.js

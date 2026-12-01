@@ -82,7 +82,7 @@ import { drainInbox, createFlockInbox, checkSender } from '@goose/flock-link/inb
 |---|---|
 | `flockLink: FlockLinkNative \| null` | The native module; null on web, in tests and in a build without it. |
 | `flockLink.send(packageName, eventJson): Promise<SendResult>` | `delivered` (stored), `not_installed` (no such package, not visible, or no provider on it), `rejected` (not permitted, refused, too large, or the authority belongs to another package). Never throws. |
-| `flockLink.peekInbox(): InboxEntry[]` | Everything stored, oldest first. Removes nothing. Adds 1 to each entry's `peeks` (so `peeks` is 1 the first time an entry is returned). |
+| `flockLink.peekInbox(): InboxEntry[]` | Everything stored, oldest first. Removes nothing. Adds 1 to the `peeks` of the first (oldest) entry only, not to every entry (so `peeks` counts how often an entry was the head of a peek). |
 | `flockLink.ack(ids: string[]): number` | Removes the entries with these ids; unknown ids are ignored. Returns how many were removed. |
 | `flockLink.isInstalled(packageName): boolean` | Installed and visible. |
 | `flockLink.addListener('onFlockEvent', fn)` | Fires when something was stored while JS runs. |
@@ -112,15 +112,16 @@ await drainInbox(flockLink, async (entry) => {
 
 ## Draining the inbox
 
-An entry stays in the file until the app acks its id, so a process kill never loses it. These rules make that safe; `drainInbox` enforces 1, 3, 4, 5 and 7.
+An entry stays in the file until the app acks its id, so a process kill never loses it. These rules make that safe; `drainInbox` enforces 1, 3, 4, 5, 7 and 8.
 
 1. **Peek, handle, commit, ack, in that order, one entry at a time.** Ack an entry only after its effect is committed: the database transaction has returned, or the held event is written to the app's key-value store. The ack follows each entry at once, so a kill in the middle re-does at most the entry in hand.
 2. **Every handler is idempotent.** A kill after the commit and before the ack delivers the entry again. Dedupe on the envelope `id`, or on a domain key (the same source and external id, the same source reference).
 3. **Final outcomes are acked; only transient failures stay.** Applied, duplicate, ignored, invalid, refused (unknown sender, no certificate), "newer", and "held for accept" are all final: ack. A thrown handler (a database error) is a retry: the entry stays for the next drain.
-4. **Poison entries end.** The oldest entry, when it has `peeks > MAX_PEEKS` (5), is acked without being handled and passed to `onDrop` (the app records it in its inbox log). This also ends an entry that crashes the process every time, because `peeks` is counted in Kotlin before JS sees it. Only the oldest entry can be poison: entries behind it carry high counts too (every peek counts every entry) but are handled normally.
+4. **Poison entries end.** The oldest entry, when it has `peeks > MAX_PEEKS` (5), is acked without being handled and passed to `onDrop` (the app records it in its inbox log). `onDrop` runs first, and a failing `onDrop` still ends the entry. This also ends an entry that crashes the process every time, because `peeks` is counted in Kotlin before JS sees it. Only index 0 of a peek can be dropped, and only the head's count goes up on a peek, so poison counts time at the head, not time in the queue: an entry that waited behind a stuck head is never mistaken for poison when it reaches the head.
 5. **One drain at a time per process.** `drainInbox` serialises calls; a second call waits for the first and then peeks again.
 6. **Drain triggers:** on mount of the app's inbox component, on `onFlockEvent`, and when the app comes to the front (`AppState` active).
 7. **Never ack an id this drain did not peek.**
+8. **Head of line.** `drainInbox` handles entries in order and stops at the first entry whose outcome is `'retry'` (returned or thrown). Later entries wait for the next drain, so each is handled at most once per successful pass and the order is kept. The stopped entries (the one that failed and all behind it) are counted in `report.retry`.
 
 The provider and the module share one in-process lock, so the provider must stay in the app's **main process**. The plugin never writes `android:process`; do not add it.
 

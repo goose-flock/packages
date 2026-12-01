@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference
  * `{ id, event, sender, cert, at, peeks }`. The provider appends (from a Binder thread) and the module peeks and acks in the
  * same process, so every access takes one lock; that is why the provider must stay in the app's main process. An entry stays
  * in the file until the app acks its id, so a process kill between "store the effect" and "ack" delivers it again and loses
- * nothing. `peeks` counts how often an entry was handed to JS, written before JS sees it, so an entry that crashes the app
+ * nothing. `peeks` counts how often an entry was handed to JS as the oldest one, written before JS sees it, so an entry that crashes the app
  * every time can be ended by the JS side. Every write goes to a temp file that is synced and then renamed over the queue: a
  * reader, a crash or a power cut leaves either the old file or the new one, never half a line. Nothing here decides trust.
  */
@@ -95,8 +95,9 @@ internal object FlockLinkStore {
   }
 
   /**
-   * Everything stored, oldest first. Removes nothing; adds 1 to every entry's `peeks` and writes that back before returning,
-   * so the count survives a kill while JS handles the entries. If the write fails the entries are still returned (a lost
+   * Everything stored, oldest first. Removes nothing; adds 1 to the `peeks` of the first (oldest) entry only and writes that back
+   * before returning, so the count survives a kill while JS handles it. The JS drain stops at the first entry that has to stay, so
+   * only the head can be the one that crashes the app: `peeks` counts time at the head, not time in the queue. If the write fails the entries are still returned (a lost
    * delivery is worse than a lost count).
    */
   fun peek(context: Context): List<Map<String, Any?>> {
@@ -104,7 +105,7 @@ internal object FlockLinkStore {
       val target = file(context)
       val entries = read(target)
       if (entries.isEmpty()) return emptyList()
-      entries.forEach { it.put("peeks", it.optInt("peeks", 0) + 1) }
+      entries[0].put("peeks", entries[0].optInt("peeks", 0) + 1)
       writeAll(target, entries)
       return entries.map { o ->
         mapOf(

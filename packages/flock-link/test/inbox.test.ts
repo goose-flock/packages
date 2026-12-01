@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { drainInbox, MAX_PEEKS, type InboxSource } from '../src/inbox.js';
 import type { InboxEntry } from '../src/index.js';
 
-/** Mimics FlockLinkStore.kt: ids, `peeks` counted on every peek, ack removes, entries that arrive later are not in an earlier peek. */
+/** Mimics FlockLinkStore.kt: ids, `peeks` counted on every peek for the oldest entry only, ack removes, entries that arrive later are not in an earlier peek. */
 class FakeStore implements InboxSource {
   entries: InboxEntry[] = [];
   private n = 0;
@@ -17,7 +17,7 @@ class FakeStore implements InboxSource {
   }
   peekInbox(): InboxEntry[] {
     this.peekCalls++;
-    for (const e of this.entries) e.peeks++;
+    if (this.entries[0]) this.entries[0].peeks++;
     return this.entries.map((e) => ({ ...e }));
   }
   ack(ids: string[]): number {
@@ -62,27 +62,72 @@ describe('drainInbox', () => {
     s.append('b');
     const seen: number[] = [];
     const r1 = await drainInbox(s, async (e) => (e.event === 'a' ? 'retry' : 'done'));
-    expect(r1).toEqual({ done: 1, retry: 1, dropped: [] });
-    expect(s.ids()).toEqual(['id-1']);
+    expect(r1).toEqual({ done: 0, retry: 2, dropped: [] });
+    expect(s.ids()).toEqual(['id-1', 'id-2']);
     const r2 = await drainInbox(s, async (e) => {
       seen.push(e.peeks);
       return 'done';
     });
-    expect(seen).toEqual([2]);
-    expect(r2.done).toBe(1);
+    expect(seen).toEqual([2, 0]); // only the head is counted: b waited behind a and was never peeked as the head
+    expect(r2.done).toBe(2);
     expect(s.entries).toEqual([]);
   });
 
-  it('a throwing handler is a retry: the entry stays, the others still go through, nothing escapes', async () => {
+  it('a throwing handler is a retry: the entry stays, the pass stops there, nothing escapes', async () => {
     const s = new FakeStore();
     s.append('boom');
     s.append('ok');
+    const handled: string[] = [];
     const r = await drainInbox(s, async (e) => {
+      handled.push(e.event);
       if (e.event === 'boom') throw new Error('database is locked');
       return 'done';
     });
-    expect(r).toEqual({ done: 1, retry: 1, dropped: [] });
-    expect(s.ids()).toEqual(['id-1']);
+    expect(r).toEqual({ done: 0, retry: 2, dropped: [] });
+    expect(handled).toEqual(['boom']); // 'ok' waits for the next drain
+    expect(s.ids()).toEqual(['id-1', 'id-2']);
+  });
+
+  it('head of line: the pass stops at the first retry, the entries before it are acked and the ones behind it wait', async () => {
+    const s = new FakeStore();
+    for (const e of ['a', 'b', 'c', 'd']) s.append(e);
+    const handled: string[] = [];
+    let stuck = true;
+    const handle = async (e: InboxEntry) => {
+      handled.push(e.event);
+      return e.event === 'b' && stuck ? ('retry' as const) : ('done' as const);
+    };
+    const r1 = await drainInbox(s, handle);
+    expect(r1).toEqual({ done: 1, retry: 3, dropped: [] }); // b, c and d are counted
+    expect(handled).toEqual(['a', 'b']);
+    expect(s.ids()).toEqual(['id-2', 'id-3', 'id-4']);
+    stuck = false;
+    const r2 = await drainInbox(s, handle);
+    expect(r2).toEqual({ done: 3, retry: 0, dropped: [] });
+    expect(handled).toEqual(['a', 'b', 'b', 'c', 'd']); // c and d were handled once each
+  });
+
+  it('an entry that waited behind a stuck head is not poison when it reaches the head', async () => {
+    const s = new FakeStore();
+    s.append('stuck');
+    s.append('waiting');
+    // the head is retried well past MAX_PEEKS (the store counts only the head)
+    for (let i = 0; i < MAX_PEEKS; i++) await drainInbox(s, async (e) => (e.event === 'stuck' ? 'retry' : 'done'));
+    expect(s.entries.map((e) => e.peeks)).toEqual([MAX_PEEKS, 0]);
+    // the head finally succeeds; the other one is handled in the same pass with no poison check (it was never counted)
+    const dropped: string[] = [];
+    const handled: string[] = [];
+    await drainInbox(
+      s,
+      async (e) => {
+        handled.push(e.event);
+        return 'done';
+      },
+      { onDrop: (e) => void dropped.push(e.event) },
+    );
+    expect(dropped).toEqual([]);
+    expect(handled).toEqual(['stuck', 'waiting']);
+    expect(s.entries).toEqual([]);
   });
 
   it('an entry handled more than MAX_PEEKS times is dropped: acked unhandled and passed to onDrop', async () => {
@@ -323,7 +368,7 @@ describe('drainInbox', () => {
       const s = new FakeStore();
       for (const e of ['a', 'b', 'c']) s.append(e);
       await drainInbox(s, async (e) => (e.event === 'b' ? 'retry' : 'done'));
-      expect(s.log).toEqual(['ack id-1', 'ack id-3']);
+      expect(s.log).toEqual(['ack id-1']); // the pass stops at b, so c is not touched
     });
 
     it('an entry without a usable id is skipped and never acked', async () => {

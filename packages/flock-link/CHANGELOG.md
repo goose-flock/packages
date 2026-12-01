@@ -2,7 +2,10 @@
 
 ## 0.2.1
 
-- Fix: `drainInbox` no longer drops good events queued behind a crasher. `peekInbox` adds 1 to every stored entry, so after a few kill loops the entries behind the stuck one had high counts too and were all dropped with it. Now only the oldest entry of a peek can be poison (a crasher is always the oldest unhandled entry); later entries are handled normally. No change to the native side or the API.
+- Fix: `drainInbox` no longer handles good events more than once, or drops them, when a crasher sits at the head of the queue.
+  - Head of line: a pass handles entries in order and stops at the first entry whose outcome is `'retry'` (returned or thrown). Later entries wait for the next drain. The stopped entries are counted in `report.retry`.
+  - Poison counts time at the head, not time in the queue: the native store (`FlockLinkStore.peek`) now adds 1 to `peeks` only for the first (oldest) entry of a peek, not for every entry. An entry that waited behind a stuck head is never mistaken for poison when it reaches the head.
+  - Unchanged: only the first entry of a peek can be dropped as poison, when its `peeks` exceed `maxPeeks`; `onDrop` runs first, and a failing `onDrop` still ends the entry. The API is the same.
 
 ## 0.2.0
 

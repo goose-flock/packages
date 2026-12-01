@@ -26,7 +26,7 @@ export type EntryOutcome = 'done' | 'retry';
 export interface DrainReport {
   /** Entries handled and acked. */
   done: number;
-  /** Entries left in the queue for the next drain (the handler asked, or threw, or the ack failed). */
+  /** Entries left in the queue for the next drain: the one that stopped the pass (the handler asked, or threw, or the ack failed) and every entry behind it. */
   retry: number;
   /** Poison entries: acked without being handled. */
   dropped: InboxEntry[];
@@ -63,8 +63,13 @@ async function drainOnce(
     }
   };
   for (const [i, entry] of peeked.entries()) {
-    // Only the oldest entry can be the one that crashes the process, because each entry is handled and acked in order. Every peek
-    // adds 1 to every stored entry, so an entry behind a stuck one also has a high count; it is not poison, so it is handled.
+    // Head of line: entries are handled in order and the pass stops at the first one that has to stay. The ones behind it wait for
+    // the next drain, so each is handled at most once per successful pass and the order is kept.
+    const stay = () => {
+      report.retry = peeked.length - i; // this entry and everything behind it are still in the queue
+    };
+    // Poison counts time at the head, not time in the queue: the native store adds 1 to `peeks` only for the oldest entry of a
+    // peek, so an entry that waited behind a stuck head is never mistaken for poison when it reaches the head.
     if (i === 0 && entry.peeks > maxPeeks) {
       // Rule 4: a poison entry (the head of the queue, peeked too often) ends. Record it first; a failing recorder must not keep the entry alive.
       try {
@@ -72,9 +77,12 @@ async function drainOnce(
       } catch {
         // the entry is acked anyway
       }
-      if (ack(entry.id)) report.dropped.push(entry);
-      else report.retry++;
-      continue;
+      if (ack(entry.id)) {
+        report.dropped.push(entry);
+        continue;
+      }
+      stay();
+      break;
     }
     let outcome: EntryOutcome;
     try {
@@ -83,8 +91,12 @@ async function drainOnce(
       outcome = 'retry'; // a thrown handler (a database error) is a retry
     }
     // Rule 1: the ack follows each entry at once, only after its effect is committed.
-    if (outcome === 'done' && ack(entry.id)) report.done++;
-    else report.retry++;
+    if (outcome === 'done' && ack(entry.id)) {
+      report.done++;
+      continue;
+    }
+    stay();
+    break;
   }
   return report;
 }
@@ -94,6 +106,7 @@ async function drainOnce(
  *
  * - `handle` resolves 'done' for every final outcome (applied, duplicate, ignored, invalid, refused, "newer", held for
  *   accept) and 'retry' for a transient failure. A throw from `handle` counts as 'retry'.
+ * - Head of line: the pass stops at the first entry whose outcome is 'retry'; the entries behind it wait for the next drain.
  * - The oldest entry, when it has `peeks > maxPeeks` (default MAX_PEEKS), is acked without being handled and passed to `onDrop`.
  * - Calls are serialised per process: a second call waits for the first, then peeks again.
  * - Never throws.
