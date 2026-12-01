@@ -1,0 +1,20 @@
+{
+  "name": "@goose/tokens",
+  "version": "0.1.4",
+  "description": "Goose Flock design tokens: colour, type, space, motion, slab. Pure TypeScript, no dependencies.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./tokens.json": "./dist/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "tsc -b && npm run build:json",
+    "build:json": "node scripts/tokens-json.mjs"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@goose/data-core",
+  "version": "0.1.1",
+  "description": "Goose Flock data layer core: the Db contract, drivers, migrations and repository helpers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./expo": { "types": "./dist/expo.d.ts", "default": "./dist/expo.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
+    "./testing": { "types": "./dist/testing.d.ts", "default": "./dist/testing.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
+  "peerDependencies": {
+    "expo-sqlite": "^58.0.15"
+  },
+  "peerDependenciesMeta": {
+    "expo-sqlite": { "optional": true }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

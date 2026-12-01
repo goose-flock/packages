@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "type": "recpy.meal_cooked",
+  "source": "recpy",
+  "id": "c88282edfe96bcae",
+  "issuedAt": 1793930500000,
+  "sourceRef": "recpy:cook:ck_01",
+  "recipeId": "rc_ragu",
+  "title": "Slow-cooked beef ragu",
+  "eatenAt": 1793930400000,
+  "meal": "dinner",
+  "servingsEaten": 1,
+  "recipeServings": 6,
+  "perServing": {
+    "kcal": 722,
+    "proteinG": 47.2,
+    "carbG": 71.1,
+    "fatG": 25.9
+  },
+  "portion": {
+    "kcal": 722,
+    "proteinG": 47.2,
+    "carbG": 71.1,
+    "fatG": 25.9
+  },
+  "uncertainty": {
+    "basis": "ingredients",
+    "confidence": "good",
+    "relativeError": 0.2,
+    "kcalLow": 578,
+    "kcalHigh": 866,
+    "coverage": 1,
+    "unmatched": [],
+    "notes": [
+      "Per-100 g values are approximate and ignore cooking losses and oil absorbed in the pan."
+    ]
+  },
+  "suggest": {
+    "kcal": 722,
+    "kcalLow": 578,
+    "kcalHigh": 866,
+    "prefill": true
+  }
+}

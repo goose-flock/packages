@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "allowJs": true,
+    "checkJs": false,
+    "lib": ["ES2022"],
+    "types": ["node", "react-native"],
+    "paths": {
+      "@goose/tokens": ["./packages/tokens/src/index.ts"],
+      "@goose/data-core": ["./packages/data-core/src/index.ts"],
+      "@goose/data-core/*": ["./packages/data-core/src/*.ts"],
+      "@goose/flock-events": ["./packages/flock-events/src/index.ts"],
+      "@goose/ui-native": ["./packages/ui-native/src/index.ts"],
+      "@goose/ui-native/logic": ["./packages/ui-native/src/logic/index.ts"],
+      "@goose/app-icons": ["./packages/app-icons/src/index.ts"],
+      "@goose/app-icons/logic": ["./packages/app-icons/src/logic.ts"],
+      "@goose/flock-link": ["./packages/flock-link/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "packages/*/scripts"]
+}

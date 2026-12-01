@@ -1,0 +1,24 @@
+{
+  "name": "@goose/flock-link",
+  "version": "0.1.2",
+  "description": "Goose Flock app-to-app events on Android (events half): a Kotlin sender, an exported ContentProvider call() receiver guarded by a per-app permission and a caller check, and an Expo config plugin.",
+  "license": "Apache-2.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./plugin": "./plugin/index.js",
+    "./app.plugin": "./app.plugin.js",
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "plugin", "android", "app.plugin.js", "expo-module.config.json", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
+  "peerDependencies": {
+    "expo": "~58.0.19",
+    "react-native": "^0.88.0"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/postbuild.mjs"
+  }
+}

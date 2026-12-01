@@ -1,0 +1,28 @@
+{
+  "name": "@goose/app-icons",
+  "version": "0.1.4",
+  "description": "Goose Flock launcher icon sets for Android: an Expo config plugin (adaptive mipmaps, one activity-alias per set, notification icon), a native module to switch sets, and the AppIconPicker.",
+  "license": "Apache-2.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./logic": { "types": "./dist/logic.d.ts", "default": "./dist/logic.js" },
+    "./plugin": "./plugin/index.js",
+    "./app.plugin": "./app.plugin.js",
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "plugin", "android", "app.plugin.js", "expo-module.config.json", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
+  "peerDependencies": {
+    "@goose/tokens": "0.1.x",
+    "@goose/ui-native": "0.1.x",
+    "expo": "~58.0.19",
+    "react": "^19.3.0",
+    "react-native": "^0.88.0"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/postbuild.mjs"
+  }
+}

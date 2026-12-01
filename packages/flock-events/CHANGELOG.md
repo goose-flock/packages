@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.2
+
+- Licensed under Apache-2.0: `LICENSE` and `NOTICE` ship in the package, and every source file starts with an SPDX header. No code changes.
+
+## 0.1.1
+
+- `repr.run.planned`: optional `reason` (1 to `CAP.reason` = 140 characters) and `week` (`RunPlannedDay[]`: at most 7 days, each a calendar day inside the Monday-to-Sunday week of `date`, a `RunKind`, optional positive `distanceM` / `durationSec`, no repeated day). Additive, same `v: 1`; a 0.1.0 event still validates.
+- `repr.session.finished`: optional `origin: { source, externalId }`, set by Repr when the session was imported from another app (runr), so a receiver that also hears from that app counts it once.
+- `CAP` is exported from the index; `date` of `repr.run.planned` is now checked as a real calendar day (2026-02-30 is refused).
+
+## 0.1.0
+
+- First release. Envelope and `encodeFragment` / `decodeFragment` / `contentId` from Recpy's hand-off code; the run report contract and validator from Runr; the session types from Repr.
+- Unified flat envelope `{ v, type, id, source, issuedAt }` (see README for what changed in runr and Nibbl).
+- New validators: `repr.session.finished`, `recpy.shopping_list`, `recpy.meal_cooked`, and `validateFlockEvent`.
+- Own UTF-8 and base64url code.
+- Added `repr.run.planned` v1 (`validateRunPlanned`), the first set of `RunPlan` fields and validation of `run.planned`, `encodePayload` / `decodePayload` (shared by `#p=` and `?e=`), and an up-front size check in `decodeFragment`.

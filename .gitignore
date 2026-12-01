@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.tsbuildinfo
+tarballs/
+dist-tarballs/
+.release-smoke/
