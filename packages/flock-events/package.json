@@ -1,7 +1,7 @@
 {
   "name": "@goose/flock-events",
-  "version": "0.1.2",
-  "description": "The Goose Flock event contracts: one flat envelope, event types, validators, deep-link fragment encoding. No dependencies.",
+  "version": "0.2.1",
+  "description": "The Goose Flock event contracts: one flat envelope, event types, the action manifest and apply event, validators, deep-link fragment encoding. No dependencies.",
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,

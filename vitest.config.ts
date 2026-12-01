@@ -12,6 +12,7 @@ export default defineConfig({
       { find: /^@goose\/data-core$/, replacement: p('./packages/data-core/src/index.ts') },
       { find: /^@goose\/app-icons\/logic$/, replacement: p('./packages/app-icons/src/logic.ts') },
       { find: /^@goose\/flock-events$/, replacement: p('./packages/flock-events/src/index.ts') },
+      { find: /^@goose\/flock-link\/inbox$/, replacement: p('./packages/flock-link/src/inbox.ts') },
     ],
   },
   test: { include: ['packages/*/test/**/*.test.ts'], environment: 'node' },

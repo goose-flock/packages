@@ -28,8 +28,17 @@ export type Validated<E> = { ok: true; event: E } | { ok: false; errors: string[
 /** Android intent action an app registers to receive events; the JSON travels as the string extra `event`. */
 export const IMPORT_EVENT_ACTION = 'eu.gooseapps.flock.action.IMPORT_EVENT';
 
-/** A deep-link fragment carries at most this many bytes of JSON; bigger events travel as an intent or a file. */
+/**
+ * The cap of the two deep-link routes that exist (`repr://runr/report?e=` and `runr://start?e=`). It is a link cap,
+ * not an event cap: see MAX_EVENT_BYTES for the size limit of an event itself.
+ */
 export const MAX_FRAGMENT_BYTES = 8192;
+
+/**
+ * The one size limit for any flock event: its UTF-8 JSON, over any transport. Equal to flock-link's
+ * FlockLinkStore.MAX_EVENT_BYTES (a test in flock-link reads the Kotlin file and compares).
+ */
+export const MAX_EVENT_BYTES = 64 * 1024;
 
 export const MAX_ID_LENGTH = 100;
 
@@ -44,6 +53,17 @@ export function contentId(text: string): string {
     return h.toString(16).padStart(8, '0');
   };
   return pass(0x811c9dc5) + pass(0x9747b28c);
+}
+
+/** Bytes of `JSON.stringify(event)` as UTF-8 (our own encoder, no TextEncoder). */
+export function eventBytes(event: unknown): number {
+  const json = JSON.stringify(event);
+  return json === undefined ? 0 : utf8Encode(json).length;
+}
+
+/** True when the event is at most `max` bytes (default MAX_EVENT_BYTES). */
+export function fitsEvent(event: unknown, max: number = MAX_EVENT_BYTES): boolean {
+  return eventBytes(event) <= max;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
