@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+- `Mark`: the screen-reader label is now "The Goose Flock" (it said "Goose Apps"). The logo is called the Goose Flock logo in comments, `NOTICE` and the README.
+
 ## 0.1.7
 
 - The goose mark in `Mark` is brand art, licensed separately (LicenseRef-Goose-Brand, see NOTICE). Comment and README fixes. No code changes.

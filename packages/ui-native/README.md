@@ -2,7 +2,7 @@
 
 The Goose Flock React Native kit, plus the Archivo fonts. Everything here runs on Expo web as well as Android: it imports only react, react-native, react-native-svg, react-native-reanimated, react-native-safe-area-context, expo-font, expo-haptics, expo-status-bar and `@goose/tokens` (a test enforces that list).
 
-`Mark` draws the goose mark, which is brand art and not licensed under Apache-2.0; forks replace it (see `NOTICE`).
+`Mark` draws the Goose Flock logo, which is brand art and not licensed under Apache-2.0; forks replace it (see `NOTICE`).
 
 ## Mount once
 
