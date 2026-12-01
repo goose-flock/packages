@@ -21,7 +21,9 @@
       "@goose/app-icons/logic": ["./packages/app-icons/src/logic.ts"],
       "@goose/flock-link": ["./packages/flock-link/src/index.ts"],
       "@goose/flock-calendar": ["./packages/flock-calendar/src/index.ts"],
-      "@goose/flock-link/inbox": ["./packages/flock-link/src/inbox.ts"]
+      "@goose/flock-link/inbox": ["./packages/flock-link/src/inbox.ts"],
+      "@goose/flock-core": ["./packages/flock-core/src/index.ts"],
+      "@goose/flock-core/personas": ["./packages/flock-core/src/personas/index.ts"]
     }
   },
   "include": ["packages/*/src", "packages/*/test", "packages/*/scripts"]
