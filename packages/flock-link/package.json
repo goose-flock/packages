@@ -1,6 +1,6 @@
 {
   "name": "@goose/flock-link",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Goose Flock app-to-app events on Android (events half): a Kotlin sender, an exported ContentProvider call() receiver guarded by a per-app permission and a caller check, an Expo config plugin, and inbox helpers (drain without losing an event, sender check, accept once) at @goose/flock-link/inbox.",
   "license": "Apache-2.0",
   "main": "./dist/index.js",

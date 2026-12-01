@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Fix: `drainInbox` no longer drops good events queued behind a crasher. `peekInbox` adds 1 to every stored entry, so after a few kill loops the entries behind the stuck one had high counts too and were all dropped with it. Now only the oldest entry of a peek can be poison (a crasher is always the oldest unhandled entry); later entries are handled normally. No change to the native side or the API.
+
 ## 0.2.0
 
 Breaking (minor bump while 0.x): `takeInbox` is removed.

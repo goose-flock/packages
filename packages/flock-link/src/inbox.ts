@@ -62,9 +62,11 @@ async function drainOnce(
       return false;
     }
   };
-  for (const entry of peeked) {
-    if (entry.peeks > maxPeeks) {
-      // Rule 4: a poison entry ends. Record it first; a failing recorder must not keep the entry alive.
+  for (const [i, entry] of peeked.entries()) {
+    // Only the oldest entry can be the one that crashes the process, because each entry is handled and acked in order. Every peek
+    // adds 1 to every stored entry, so an entry behind a stuck one also has a high count; it is not poison, so it is handled.
+    if (i === 0 && entry.peeks > maxPeeks) {
+      // Rule 4: a poison entry (the head of the queue, peeked too often) ends. Record it first; a failing recorder must not keep the entry alive.
       try {
         await onDrop?.(entry);
       } catch {
@@ -92,7 +94,7 @@ async function drainOnce(
  *
  * - `handle` resolves 'done' for every final outcome (applied, duplicate, ignored, invalid, refused, "newer", held for
  *   accept) and 'retry' for a transient failure. A throw from `handle` counts as 'retry'.
- * - An entry with `peeks > maxPeeks` (default MAX_PEEKS) is acked without being handled and passed to `onDrop`.
+ * - The oldest entry, when it has `peeks > maxPeeks` (default MAX_PEEKS), is acked without being handled and passed to `onDrop`.
  * - Calls are serialised per process: a second call waits for the first, then peeks again.
  * - Never throws.
  */

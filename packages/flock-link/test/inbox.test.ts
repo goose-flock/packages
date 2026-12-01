@@ -130,6 +130,33 @@ describe('drainInbox', () => {
     expect(handled).toBe(MAX_PEEKS);
   });
 
+  it('a crasher at the head of the queue does not take the good entries behind it', async () => {
+    const s = new FakeStore();
+    s.append('crasher');
+    s.append('good 1');
+    s.append('good 2');
+    const handledEvents: string[] = [];
+    const dropped: string[] = [];
+    for (let boot = 0; boot < 30 && s.entries.length; boot++) {
+      s.dead = false;
+      await drainInbox(
+        s,
+        async (e) => {
+          if (e.event === 'crasher') {
+            s.dead = true; // the process dies inside this handler
+            return 'retry';
+          }
+          handledEvents.push(e.event);
+          return 'done';
+        },
+        { onDrop: (e) => void dropped.push(e.event) },
+      );
+    }
+    expect(s.entries).toEqual([]);
+    expect(handledEvents).toEqual(['good 1', 'good 2']);
+    expect(dropped).toEqual(['crasher']);
+  });
+
   it('maxPeeks can be changed', async () => {
     const s = new FakeStore();
     s.append('a', { peeks: 2 });
