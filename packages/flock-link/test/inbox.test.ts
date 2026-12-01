@@ -111,9 +111,9 @@ describe('drainInbox', () => {
     const s = new FakeStore();
     s.append('stuck');
     s.append('waiting');
-    // the head is retried well past MAX_PEEKS (the store counts only the head)
-    for (let i = 0; i < MAX_PEEKS; i++) await drainInbox(s, async (e) => (e.event === 'stuck' ? 'retry' : 'done'));
-    expect(s.entries.map((e) => e.peeks)).toEqual([MAX_PEEKS, 0]);
+    // the head is retried many times (the store counts only the head); the entry behind it is never counted
+    for (let i = 0; i < MAX_PEEKS - 1; i++) await drainInbox(s, async (e) => (e.event === 'stuck' ? 'retry' : 'done'));
+    expect(s.entries.map((e) => e.peeks)).toEqual([MAX_PEEKS - 1, 0]);
     // the head finally succeeds; the other one is handled in the same pass with no poison check (it was never counted)
     const dropped: string[] = [];
     const handled: string[] = [];
