@@ -158,13 +158,16 @@ describe('shape', () => {
     for (const p of packs) expect(p.schema).toEqual(SCHEMA_VERSIONS)
   })
   it('leaves out columns that would be empty', () => {
+    // One expect at the end: a call per cell is millions of calls and made this test slow.
+    const nulls: string[] = []
     for (const p of packs) {
       for (const app of APP_IDS) {
         for (const [name, list] of Object.entries(p.apps[app])) {
-          for (const r of list) for (const [k, v] of Object.entries(r)) expect(v, `${p.id} ${app}.${name}.${k}`).not.toBeNull()
+          for (const r of list) for (const [k, v] of Object.entries(r)) if (v === null) nulls.push(`${p.id} ${app}.${name}.${k}`)
         }
       }
     }
+    expect(nulls.slice(0, 10)).toEqual([])
   })
   it('has table specs with an id and the sync columns where they belong', () => {
     for (const app of APP_IDS) {
