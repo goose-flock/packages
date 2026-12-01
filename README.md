@@ -1,6 +1,6 @@
 # Goose Flock packages
 
-The `@goose/*` shared packages of the Goose Flock apps: `tokens`, `ui-native`, `data-core`, `flock-events`, `flock-link` and `app-icons`.
+The `@goose/*` shared packages of the Goose Flock apps: `tokens`, `ui-native`, `data-core`, `flock-events`, `flock-calendar`, `flock-link` and `app-icons`.
 
 Start with [docs/PACKAGES.md](docs/PACKAGES.md): what is in each package, versioning, how an app vendors and upgrades a tarball.
 

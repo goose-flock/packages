@@ -19,7 +19,8 @@
       "@goose/ui-native/logic": ["./packages/ui-native/src/logic/index.ts"],
       "@goose/app-icons": ["./packages/app-icons/src/index.ts"],
       "@goose/app-icons/logic": ["./packages/app-icons/src/logic.ts"],
-      "@goose/flock-link": ["./packages/flock-link/src/index.ts"]
+      "@goose/flock-link": ["./packages/flock-link/src/index.ts"],
+      "@goose/flock-calendar": ["./packages/flock-calendar/src/index.ts"]
     }
   },
   "include": ["packages/*/src", "packages/*/test", "packages/*/scripts"]

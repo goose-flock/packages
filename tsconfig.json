@@ -6,6 +6,7 @@
     { "path": "packages/flock-events" },
     { "path": "packages/ui-native" },
     { "path": "packages/app-icons" },
-    { "path": "packages/flock-link" }
+    { "path": "packages/flock-link" },
+    { "path": "packages/flock-calendar" }
   ]
 }
