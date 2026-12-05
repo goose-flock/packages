@@ -2,11 +2,13 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { resolveTheme, type AppId, type ScreenMode, type SlabStyle } from '@goose/tokens';
+import { resolveLook, resolveTheme, type AppId, type Look, type ScreenMode, type SlabStyle } from '@goose/tokens';
 import { makeTheme, resolveContextTheme, type Theme } from './logic/theme.js';
 import { resolveApp, useApp } from './app.js';
 
 const ThemeContext = createContext<Theme | null>(null);
+/** The app-wide Look, when a root ThemeProvider was given one. Null: screens behave as before. */
+const LookContext = createContext<Look | null>(null);
 
 /**
  * The theme of the nearest Screen or ThemeProvider. Outside one it follows the phone's colour scheme (never a silent
@@ -36,18 +38,30 @@ export function ThemeProvider({
   mode = 'theme',
   app,
   slabStyle,
+  look,
   children,
 }: {
   mode?: ScreenMode;
   /** Defaults to the app of the nearest AppProvider. */
   app?: AppId;
   slabStyle?: SlabStyle;
+  /**
+   * The Look setting (`flock.look`, see `parseLook`). Given at the root, every `mode="theme"` Screen below follows it:
+   * black, paper, or like the phone. `mode="black"` screens stay black. Omitted: today's behaviour (follow the phone).
+   */
+  look?: Look;
   children: ReactNode;
 }) {
   const scheme = useColorScheme();
   const fromContext = useApp();
   const resolved = resolveApp(app, fromContext, 'ThemeProvider');
-  const name = resolveTheme(mode, scheme);
+  const inherited = useContext(LookContext);
+  const activeLook = look ?? inherited;
+  const name = activeLook && mode === 'theme' ? resolveLook(activeLook, scheme) : resolveTheme(mode, scheme);
   const value = useMemo(() => makeTheme(name, resolved, slabStyle), [name, resolved, slabStyle]);
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <LookContext.Provider value={activeLook}>
+      <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+    </LookContext.Provider>
+  );
 }
