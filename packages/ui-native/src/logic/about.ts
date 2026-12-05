@@ -10,6 +10,11 @@ export const ABOUT_LINKS = [
   { key: 'imprint', label: 'Imprint', url: 'https://gooseapps.eu/imprint' },
 ] as const;
 
+/** The delete row says "Delete your data" when the app has no account to delete. */
+export function aboutLinks(hasAccount = true) {
+  return ABOUT_LINKS.map((l) => (l.key === 'delete' && !hasAccount ? { ...l, label: 'Delete your data' } : l));
+}
+
 export const ABOUT_FLOCK_TITLE = 'Part of the Goose Flock';
 export const ABOUT_MADE_BY = 'Made by Goose Data';
 

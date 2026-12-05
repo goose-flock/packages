@@ -8,13 +8,15 @@ import { Label } from './Label.js';
 import { Egg } from './Egg.js';
 import { ChevronRight } from './icons.js';
 import { useTheme } from './theme.js';
-import { ABOUT_FLOCK_TITLE, ABOUT_LINKS, ABOUT_MADE_BY, aboutHeading, otherApps } from './logic/about.js';
+import { ABOUT_FLOCK_TITLE, aboutLinks, ABOUT_MADE_BY, aboutHeading, otherApps } from './logic/about.js';
 
 export interface FlockAboutProps {
   /** The app this is shown in. */
   app: AppId;
   /** Shown after the name, e.g. "2.0.0". */
   version: string;
+  /** False for an app with no account: the delete row then reads "Delete your data". Default true. */
+  hasAccount?: boolean;
 }
 
 function open(url: string) {
@@ -26,7 +28,7 @@ function open(url: string) {
  * five apps (name, accent egg, job) each opening its site, the legal links, "Made by Goose Data".
  * Put it last in You. Theme-aware; mount inside the kit's providers.
  */
-export function FlockAbout({ app, version }: FlockAboutProps) {
+export function FlockAbout({ app, version, hasAccount = true }: FlockAboutProps) {
   const { palette } = useTheme();
   const row = (key: string, onPress: () => void, children: ReactNode, label: string) => (
     <Pressable
@@ -69,7 +71,7 @@ export function FlockAbout({ app, version }: FlockAboutProps) {
         )}
       </View>
       <View style={{ marginTop: 20, borderTopWidth: 1, borderColor: palette.hair2 }}>
-        {ABOUT_LINKS.map((l) =>
+        {aboutLinks(hasAccount).map((l) =>
           row(
             l.key,
             () => open(l.url),
