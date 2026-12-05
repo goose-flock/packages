@@ -1,6 +1,6 @@
 {
   "name": "@goose/ui-native",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Goose Flock React Native kit: Screen, Label, Body, Figure, Slab, Sheet, TabBar, Egg, Cells and friends, plus the Archivo fonts.",
   "license": "Apache-2.0 AND LicenseRef-Goose-Brand",
   "type": "module",
@@ -14,7 +14,7 @@
   },
   "files": ["dist", "assets", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"],
   "peerDependencies": {
-    "@goose/tokens": "~0.1.2",
+    "@goose/tokens": "~0.1.5",
     "expo-font": "~58.0.11",
     "expo-haptics": "~58.0.7",
     "expo-status-bar": "~58.0.4",

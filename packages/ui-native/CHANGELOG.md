@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+- `FlockAbout`: new `hasAccount` prop (default true). False shows "Delete your data" instead of "Delete your data or account". `aboutLinks(hasAccount)` is the logic behind it; `ABOUT_LINKS` is unchanged.
+- `ThemeProvider`: new optional `look` prop (`'black' | 'paper' | 'phone'`, see `parseLook` in `@goose/tokens`). Given at the root, every `mode="theme"` Screen follows it; `mode="black"` screens stay black. Without it nothing changes.
+- Needs `@goose/tokens` 0.1.5 for the new muted-text values and `Look`.
+
 ## 0.1.8
 
 - `Mark`: the screen-reader label is now "The Goose Flock" (it said "Goose Apps"). The logo is called the Goose Flock logo in comments, `NOTICE` and the README.
