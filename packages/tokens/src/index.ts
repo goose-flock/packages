@@ -108,7 +108,7 @@ export interface Palette {
   ink: string;
   /** Secondary text and done sets, 62%. */
   ink2: string;
-  /** Labels and pending sets, 40%. */
+  /** Labels and pending sets: 48% on black, 58% on paper, at least 4.5:1 on every ground. */
   ink3: string;
   /** The only lines: 16% and 8%. */
   hair: string;
@@ -129,7 +129,7 @@ export const darkPalette: Palette = {
   sheet: '#151515',
   ink: 'rgba(255,255,255,0.96)',
   ink2: 'rgba(255,255,255,0.62)',
-  ink3: 'rgba(255,255,255,0.40)',
+  ink3: 'rgba(255,255,255,0.48)',
   hair: 'rgba(255,255,255,0.16)',
   hair2: 'rgba(255,255,255,0.08)',
   invBg: '#ffffff',
@@ -143,8 +143,8 @@ export const lightPalette: Palette = {
   raise: '#e7e7e3',
   sheet: '#e1e1dd',
   ink: 'rgba(8,8,8,0.94)',
-  ink2: 'rgba(8,8,8,0.62)',
-  ink3: 'rgba(8,8,8,0.46)',
+  ink2: 'rgba(8,8,8,0.72)',
+  ink3: 'rgba(8,8,8,0.58)',
   hair: 'rgba(8,8,8,0.18)',
   hair2: 'rgba(8,8,8,0.09)',
   invBg: '#0a0a0a',
@@ -153,6 +153,24 @@ export const lightPalette: Palette = {
 };
 
 export const palettes: Record<ThemeName, Palette> = { dark: darkPalette, light: lightPalette };
+
+/** The Look setting: Black (default), Paper, or Like phone. Apps keep it under `LOOK_KEY`. */
+export type Look = 'black' | 'paper' | 'phone';
+export const LOOK_KEY = 'flock.look';
+export const DEFAULT_LOOK: Look = 'black';
+export const looks: readonly Look[] = ['black', 'paper', 'phone'];
+
+/** A stored value to a Look; anything unknown or missing is the default (black). */
+export function parseLook(raw: unknown): Look {
+  return raw === 'paper' || raw === 'phone' || raw === 'black' ? raw : DEFAULT_LOOK;
+}
+
+/** The palette a Look shows for a phone colour scheme. */
+export function resolveLook(look: Look, scheme: 'light' | 'dark' | null | undefined): ThemeName {
+  if (look === 'paper') return 'light';
+  if (look === 'phone') return scheme === 'light' ? 'light' : 'dark';
+  return 'dark';
+}
 
 /** Session and rest screens are always black, whatever the phone theme. */
 export type ScreenMode = 'black' | 'theme';
